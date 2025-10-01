@@ -1,0 +1,52 @@
+# SODA-A Dataset Configuration for YOLO OBB (Oriented Bounding Box) Format
+# This configuration preserves oriented bounding boxes
+
+classes:
+  0: plane
+  1: ship
+  2: storage-tank
+  3: baseball-diamond
+  4: tennis-court
+  5: basketball-court
+  6: ground-track-field
+  7: harbor
+  8: bridge
+  9: roundabout
+
+extensions:
+  image: [".jpg", ".jpeg", ".png", ".bmp", ".tiff"]
+  annotation: [".json", ".xml", ".txt"]
+  label: ".txt"
+  config: ".yaml"
+
+directories:
+  images: "images"
+  annotations: "annotations"
+  labels: "labels"
+  temp_labels: "temp_yolo_labels"
+
+splits: ["train", "val", "test"]
+
+annotation_format:
+  type: "json"
+  keys:
+    images: "images"
+    annotations: "annotations"
+    width: "width"
+    height: "height"
+    category_id: "category_id"
+    bbox: "poly" # SODA-A uses polygon coordinates
+
+output:
+  name: "soda_a_yolo_obb"
+  coordinate_precision: 6
+  create_empty_labels: true
+  validate_boxes: true
+  relative_paths: true
+  format: "obb" # Oriented Bounding Box format
+
+validation:
+  min_box_area: 0
+  max_box_area: 1.0
+  clamp_coordinates: true
+  skip_invalid_boxes: true

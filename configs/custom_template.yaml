@@ -1,0 +1,46 @@
+# Custom Dataset Configuration Template
+# Copy and modify this file for your own datasets
+
+classes:
+  0: "class_1"
+  1: "class_2"
+  2: "class_3"
+  # Add more classes as needed
+
+extensions:
+  image: [".jpg", ".png"] # Supported image formats
+  annotation: [".json"] # Supported annotation formats
+  label: ".txt" # YOLO label format
+  config: ".yaml" # Config file format
+
+directories:
+  images: "images" # Directory containing images
+  annotations: "annotations" # Directory containing annotations
+  labels: "labels" # Output labels directory name
+  temp_labels: "temp_labels" # Temporary directory
+
+splits: ["train", "val", "test"] # Dataset splits
+
+annotation_format:
+  type: "json"
+  keys:
+    images: "images" # Key for image info in JSON
+    annotations: "annotations" # Key for annotations list
+    width: "width" # Key for image width
+    height: "height" # Key for image height
+    category_id: "category_id" # Key for class ID
+    bbox: "poly" # "poly" for polygon, "bbox" for [x,y,w,h]
+
+output:
+  name: "custom_yolo"
+  coordinate_precision: 6
+  create_empty_labels: true
+  validate_boxes: true
+  relative_paths: true
+  format: "hbb" # "hbb" or "obb"
+
+validation:
+  min_box_area: 0.001 # Minimum box area (normalized)
+  max_box_area: 0.9 # Maximum box area (normalized)
+  clamp_coordinates: true
+  skip_invalid_boxes: true
