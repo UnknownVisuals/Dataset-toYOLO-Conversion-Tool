@@ -79,7 +79,7 @@ class BoundingBoxUtils:
     @staticmethod
     def poly_to_yolo_obb(
         coords: List[float], img_width: int, img_height: int
-    ) -> Tuple[float, float, float, float, float]:
+    ) -> Tuple[float, float, float, float, float, float, float, float]:
         """
         Convert polygon coordinates to YOLO oriented bounding box format.
 
@@ -88,54 +88,27 @@ class BoundingBoxUtils:
             img_width, img_height: Image dimensions
 
         Returns:
-            Tuple of normalized (center_x, center_y, width, height, angle)
+            Tuple of normalized (x1, y1, x2, y2, x3, y3, x4, y4)
         """
         if len(coords) < 8:
             raise ValueError("Polygon must have at least 4 points (8 coordinates)")
 
-        # Extract points
-        points = [(coords[i], coords[i + 1]) for i in range(0, len(coords), 2)]
+        # Normalize all coordinates to [0, 1]
+        normalized_coords = []
+        for i in range(0, len(coords), 2):
+            # Normalize x coordinate
+            x_norm = coords[i] / img_width
+            # Normalize y coordinate  
+            y_norm = coords[i + 1] / img_height
+            
+            # Clamp to [0, 1] range
+            x_norm = max(0.0, min(1.0, x_norm))
+            y_norm = max(0.0, min(1.0, y_norm))
+            
+            normalized_coords.extend([x_norm, y_norm])
 
-        # Calculate center
-        center_x = sum(p[0] for p in points) / len(points)
-        center_y = sum(p[1] for p in points) / len(points)
-
-        # For oriented bounding box, we need to find the minimum area rectangle
-        # For simplicity, we'll use the first edge to determine orientation
-        if len(points) >= 4:
-            p1, p2 = points[0], points[1]
-
-            # Calculate angle
-            dx = p2[0] - p1[0]
-            dy = p2[1] - p1[1]
-            angle = math.atan2(dy, dx)
-
-            # Calculate width and height based on the oriented rectangle
-            # This is a simplified approach - for more accuracy, use minimum area rectangle algorithm
-            width = math.sqrt(dx**2 + dy**2)
-
-            # Find perpendicular edge for height
-            if len(points) >= 4:
-                p3 = points[2]
-                dx_h = p3[0] - p2[0]
-                dy_h = p3[1] - p2[1]
-                height = math.sqrt(dx_h**2 + dy_h**2)
-            else:
-                height = width  # Fallback for incomplete polygons
-        else:
-            # Fallback to axis-aligned if insufficient points
-            xmin, ymin, xmax, ymax = BoundingBoxUtils.poly_to_aabb(coords)
-            width = xmax - xmin
-            height = ymax - ymin
-            angle = 0.0
-
-        # Normalize coordinates
-        center_x /= img_width
-        center_y /= img_height
-        width /= img_width
-        height /= img_height
-
-        return center_x, center_y, width, height, angle
+        # Return the first 8 coordinates (4 points) as tuple
+        return tuple(normalized_coords[:8])
 
     @staticmethod
     def validate_bbox(
